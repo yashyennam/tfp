@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Fourth Pillar — Coverage, counted.</title>
+<meta name="description" content="For every major story, see which outlets covered it, which didn't, how much space each gave it, and what language they used. Coming soon.">
+<link rel="canonical" href="https://thefourthpillar.forum/">
+<meta name="theme-color" content="#F7F6F2">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thefourthpillar.forum/">
+<meta property="og:title" content="The Fourth Pillar — Coverage, counted.">
+<meta property="og:description" content="For every major story, see which outlets covered it, which didn't, how much space each gave it, and what language they used. Coming soon.">
+<meta property="og:locale" content="en_IN">
+<meta name="twitter:card" content="summary">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F7F6F2'/%3E%3Cpath d='M16 4 L29 12 H3 Z' fill='%23111'/%3E%3Crect x='5' y='15' width='4' height='13' fill='%23111'/%3E%3Crect x='11.5' y='15' width='4' height='13' fill='%23111'/%3E%3Crect x='18' y='15' width='4' height='13' fill='%23111'/%3E%3Crect x='25' y='15.9' width='3.2' height='11.2' fill='none' stroke='%23111' stroke-width='1.8'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+
+<style>
+  :root{
+    --bg:#F7F6F2;
+    --panel:#EFEDE4;
+    --ink:#111111;
+    --ink-muted:#3B3B38;
+    --accent:#3F5B4E;
+    --accent-soft:#7A9689;
+    --rule:#D8D5C9;
+    --display:Georgia,"Times New Roman",Times,serif;
+    --utility:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+
+  html{color-scheme:light}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--utility);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    min-height:100svh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  main{
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:clamp(2.5rem,8vw,5rem) 1.5rem clamp(2rem,6vw,3.5rem);
+  }
+
+  .sheet{
+    width:100%;
+    max-width:37rem;
+    text-align:center;
+  }
+
+  /* --- Mark ---------------------------------------------------------- */
+
+  .mark{
+    display:block;
+    width:clamp(52px,11vw,64px);
+    height:auto;
+    margin:0 auto clamp(2rem,5vw,2.75rem);
+  }
+
+  /* --- Eyebrow ------------------------------------------------------- */
+
+  .eyebrow{
+    font-size:.6875rem;
+    font-weight:600;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--accent);
+    margin:0 0 clamp(1.1rem,3vw,1.5rem);
+  }
+
+  .eyebrow::after{
+    content:"";
+    display:block;
+    width:2rem;
+    height:1px;
+    background:var(--rule);
+    margin:.9rem auto 0;
+  }
+
+  /* --- Wordmark ------------------------------------------------------ */
+
+  h1{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(2.25rem,8.5vw,3.75rem);
+    line-height:1.05;
+    letter-spacing:-.015em;
+    margin:0;
+    color:var(--ink);
+  }
+
+  .tagline{
+    font-family:var(--display);
+    font-style:italic;
+    font-size:clamp(1.125rem,3.6vw,1.4375rem);
+    line-height:1.3;
+    color:var(--accent);
+    margin:clamp(.85rem,2.5vw,1.1rem) 0 0;
+  }
+
+  /* --- Description --------------------------------------------------- */
+
+  .description{
+    font-size:clamp(.9375rem,2.4vw,1.0625rem);
+    line-height:1.65;
+    color:var(--ink-muted);
+    max-width:32rem;
+    margin:clamp(1.75rem,5vw,2.5rem) auto 0;
+    text-wrap:pretty;
+  }
+
+  /* --- CTA ----------------------------------------------------------- */
+
+  .cta{
+    display:inline-block;
+    margin-top:clamp(1.9rem,5vw,2.5rem);
+    padding:.9rem 1.75rem;
+    background:var(--accent);
+    color:var(--bg);
+    font-size:.9375rem;
+    font-weight:500;
+    letter-spacing:.01em;
+    text-decoration:none;
+    border-radius:2px;
+    transition:background .18s ease,transform .18s ease;
+  }
+
+  .cta:hover,
+  .cta:focus-visible{
+    background:#354C41;
+    transform:translateY(-1px);
+  }
+
+  .cta:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:3px;
+  }
+
+  .cta .arrow{
+    display:inline-block;
+    margin-left:.4em;
+    transition:transform .18s ease;
+  }
+
+  .cta:hover .arrow{transform:translateX(3px)}
+
+  /* --- Pillar divider ------------------------------------------------ */
+  /* The product's own mark doing double duty as a structural rule.      */
+
+  .divider{
+    display:block;
+    width:clamp(132px,34vw,160px);
+    height:auto;
+    margin:clamp(2.5rem,7vw,3.25rem) auto 0;
+  }
+
+  /* --- Footer -------------------------------------------------------- */
+
+  footer{
+    background:var(--panel);
+    border-top:1px solid var(--rule);
+    padding:1.75rem 1.5rem;
+    text-align:center;
+  }
+
+  footer p{
+    margin:0;
+    font-size:.8125rem;
+    line-height:1.6;
+    color:var(--ink-muted);
+  }
+
+  footer p + p{
+    margin-top:.4rem;
+    font-size:.75rem;
+    color:var(--accent-soft);
+    letter-spacing:.02em;
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <div class="sheet">
+
+    <!-- Pediment above four columns: three solid, one hollow. -->
+    <svg class="mark" viewBox="0 0 64 64" role="img" aria-label="The Fourth Pillar">
+      <path d="M32 6 L60 24 H4 Z" fill="#111111"/>
+      <rect x="8"  y="30" width="8" height="26" fill="#111111"/>
+      <rect x="21" y="30" width="8" height="26" fill="#111111"/>
+      <rect x="34" y="30" width="8" height="26" fill="#111111"/>
+      <rect x="47.9" y="30.9" width="6.2" height="24.2" fill="none" stroke="#111111" stroke-width="1.8"/>
+    </svg>
+
+    <p class="eyebrow">Coming soon</p>
+
+    <h1>The Fourth Pillar</h1>
+
+    <p class="tagline">Coverage, counted.</p>
+
+    <p class="description">
+      For every major story, see which outlets covered it, which didn&rsquo;t, how much
+      space each gave it, and what language they used &mdash; measured against every
+      other outlet, not rated against an opinion. We&rsquo;re building it now.
+    </p>
+
+    <a class="cta" href="mailto:hello@thefourthpillar.forum?subject=Notify%20me%20at%20launch">
+      Notify me at launch<span class="arrow" aria-hidden="true">&rarr;</span>
+    </a>
+
+    <svg class="divider" viewBox="0 0 140 12" aria-hidden="true" focusable="false">
+      <rect x="0"     y="5.5" width="38.5" height="1" fill="#D8D5C9"/>
+      <rect x="46.5"  y="0" width="8" height="12" fill="#7A9689"/>
+      <rect x="59.5"  y="0" width="8" height="12" fill="#7A9689"/>
+      <rect x="72.5"  y="0" width="8" height="12" fill="#7A9689"/>
+      <rect x="86.4"  y="0.9" width="6.2" height="10.2" fill="none" stroke="#7A9689" stroke-width="1.8"/>
+      <rect x="101.5" y="5.5" width="38.5" height="1" fill="#D8D5C9"/>
+    </svg>
+
+  </div>
+</main>
+
+<footer>
+  <p>Building in the open. The methodology will be published before launch.</p>
+  <p>&copy; 2026 The Fourth Pillar &middot; India</p>
+</footer>
+
+</body>
+</html>

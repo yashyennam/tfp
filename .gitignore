@@ -1,0 +1,13 @@
+# Secrets — never commit. This repo must be public for GitHub Pages free tier.
+Docs/Keys/
+*.key
+*.pem
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
