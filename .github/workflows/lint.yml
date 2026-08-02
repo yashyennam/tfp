@@ -1,0 +1,20 @@
+name: INVARIANT-LINT
+
+# BIBLE §13 acceptance gate: "Banned-identifier and banned-copy checks
+# pass in CI." Blocks every merge to main, per that gate's own definition.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  banned-words:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node scripts/lint-banned-words.mjs
