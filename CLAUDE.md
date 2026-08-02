@@ -6,7 +6,7 @@ https://yashsworkspace-45959585.atlassian.net/wiki/spaces/~5d243d158b90870c0e828
 Section 2 (INVARIANTS) is not a set of preferences. If a requirement
 conflicts with it, STOP and report the conflict. Do not resolve it yourself.
 
-This file is a thin pointer, not a copy. See `docs/README.md` for why the
+This file is a thin pointer, not a copy. See `spec/README.md` for why the
 specs live in Confluence instead of this repo, and how to reach them without
 the Atlassian connector.
 
@@ -25,7 +25,7 @@ the Atlassian connector.
 | video / Story Reels | `VIDEO-CONTENT-POLICY`, `APP-REELS-SPEC` |
 | claim-level comparison | `CLAIM-LEDGER-SPEC` |
 
-Page IDs and links are in `docs/README.md`.
+Page IDs and links are in `spec/README.md`.
 
 If a referenced doc does not exist yet, or is still a STUB missing the
 section you need: **STOP and say so.** Do not improvise its contents.
@@ -67,8 +67,12 @@ never a model (BIBLE §2.2).
 
 ```
 /                   this file, CNAME, the static launch page (temporary)
-docs/README.md      pointer to the Confluence spec, not a copy of it
+spec/README.md      pointer to the Confluence spec, not a copy of it
 ```
+
+Note: the folder is `spec/`, not `docs/` — this repo already has a `Docs/`
+directory (gitignored; holds local credentials) and Windows' case-insensitive
+filesystem would silently merge the two.
 
 Everything else — the Next.js app, the Python pipeline, the DDL — does not
 exist yet. TECH-BLUEPRINT §7 is the build order.
