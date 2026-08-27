@@ -32,7 +32,15 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      # Hit HTTPS directly rather than plain HTTP. Caddy's auto-HTTPS
+      # redirects any :80 request to :443, and wget follows redirects by
+      # default — but the resulting handshake presents SNI "localhost",
+      # which never matches the app.thefourthpillar.forum certificate, so
+      # wget's own cert validation fails the check regardless of whether
+      # Caddy is actually healthy. --no-check-certificate skips that
+      # irrelevant hostname check; this is a liveness probe, not a client
+      # verifying the site.
+      test: ["CMD", "wget", "--no-check-certificate", "-qO-", "https://localhost/health"]
       interval: 30s
       timeout: 5s
       retries: 3
