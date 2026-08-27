@@ -49,6 +49,31 @@ docker compose up -d
 docker compose logs -f web        # watch the certificate get issued
 ```
 
+### If port 80 is already in use
+
+```
+failed to bind host port 0.0.0.0:80/tcp: address already in use
+```
+
+Contabo's Ubuntu images frequently ship with Apache installed and running, so
+the port is taken before Docker ever asks for it. Find the holder:
+
+```bash
+ss -tlnp '( sport = :80 or sport = :443 )'
+```
+
+Then disable it — `disable --now`, not just `stop`, or it returns on the next
+reboot and wins the race against Docker:
+
+```bash
+systemctl disable --now apache2      # or nginx, whichever ss reported
+docker compose up -d
+```
+
+Expect this again on every rebuild (`SERVER-RUNBOOK` §6) — a fresh Contabo
+image arrives in the same state, so it belongs in the rebuild checklist rather
+than in your memory.
+
 ## DNS
 
 In Cloudflare, for `app.thefourthpillar.forum`:
