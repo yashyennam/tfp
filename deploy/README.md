@@ -16,8 +16,8 @@ Pages** until the Next.js app actually exists. That gives you
 - zero downtime, and a live launch page that keeps collecting interest
 - a separate origin for the dashboard, which you want anyway — auth cookies,
   CSP and session scope should never share an origin with a marketing page
-- a real end-to-end test of DNS → Cloudflare → Caddy → container using a page
-  that already works, so a failure is unambiguously infrastructure
+- a real end-to-end test of DNS → Caddy → container using a page that already
+  works, so a failure is unambiguously infrastructure
 
 TECH-BLUEPRINT §0 calls GitHub Pages a placeholder to replace "the moment the
 real Next.js app exists." It doesn't exist yet. Move the apex at CD-44, not now.
@@ -96,21 +96,52 @@ docker compose up -d
 docker compose logs -f web    # watch for "certificate obtained successfully"
 ```
 
-Unrelated to the Cloudflare record below — this fails before Caddy gets far
-enough to care what `app.thefourthpillar.forum` points at.
+Unrelated to the DNS record below — this fails before Caddy gets far enough to
+care what `app.thefourthpillar.forum` points at.
 
 ## DNS
 
-In Cloudflare, for `app.thefourthpillar.forum`:
+**The domain's nameservers are Namecheap's, not Cloudflare's** — there is
+currently no Cloudflare in front of either `thefourthpillar.forum` (GitHub
+Pages) or the new `app.` subdomain. That's a real gap against TECH-BLUEPRINT
+§2.2, which calls Cloudflare "mandatory, not optional" for WAF and DDoS
+protection, and it applies to the whole domain, not just this subdomain — see
+the note at the end of this section. It does not block getting HTTPS working
+today: Caddy issues its own certificate directly against Let's Encrypt and
+needs nothing from Cloudflare to do it.
 
-| Step | Record | Proxy | Why |
-| --- | --- | --- | --- |
-| 1 | `A app -> 169.58.241.100` | **DNS only** (grey cloud) | Let Caddy complete the ACME HTTP-01 challenge and get a real certificate. Proxying first is the usual reason this step fails. |
-| 2 | verify | — | `curl -I https://app.thefourthpillar.forum/health` returns 200 with a valid cert |
-| 3 | same record | **Proxied** (orange cloud) | Turn on the CDN, WAF and DDoS protection — CD-10 |
-| 4 | SSL/TLS mode | — | Set **Full (strict)**. Anything less and Cloudflare will accept a bad origin cert, which defeats the point. |
+In Namecheap — **Domain List → Manage → Advanced DNS → Add New Record**:
+
+| Field | Value |
+| --- | --- |
+| Type | `A Record` |
+| Host | `app` |
+| Value | `169.58.241.100` |
+| TTL | Automatic (or 300s for fast propagation right now; raise it later) |
+
+Then:
+
+1. Save, wait a few minutes.
+2. Verify from your own machine — **not the box**, which has its own DNS
+   quirks (see above): `dig app.thefourthpillar.forum +short` should return
+   `169.58.241.100`.
+3. Caddy retries on its own backoff; no restart needed. Watch
+   `docker compose logs -f web` for `"certificate obtained successfully"`.
 
 Leave the apex `A`/`ALIAS` records pointing at GitHub Pages throughout.
+
+> **Follow-up, not blocking:** the actual fix for the §2.2 gap is migrating
+> the domain's nameservers to Cloudflare (free) — Cloudflare can only proxy a
+> record while it is authoritative for the zone, so adding a Cloudflare
+> account without moving the nameservers changes nothing. That's a bigger step
+> than this cutover: existing records (this new `A`, and whatever GitHub Pages
+> requires) need recreating in Cloudflare's DNS before the switch, or the
+> flip causes an outage rather than preventing one. Worth doing before real
+> users show up — BIBLE §9 treats harassment as near-certain once this is a
+> live measurement product — but it's its own piece of work, not part of
+> today's cutover. CD-10 in the backlog assumed Cloudflare was already in
+> place; it isn't, so treat that ticket as "migrate nameservers, then proxy
+> and set Full (strict)," not just the last two steps.
 
 ## Verify
 
