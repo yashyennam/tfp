@@ -1,0 +1,35 @@
+name: tfp-launch
+
+# Placeholder deploy — serves the existing static launch page from the VPS so
+# the delivery chain can be verified end to end before the Next.js app exists.
+#
+# NOTE: this binds 80/443 directly. Dokploy (CD-09) brings its own Traefik and
+# wants those same ports. Run this OR Dokploy, not both — when Dokploy lands,
+# stop this stack and let Dokploy serve the same file.
+
+services:
+  web:
+    image: caddy:2-alpine
+    container_name: tfp-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Single-file mount, deliberately. Mounting the repo root would put .git
+      # and the spec pointers inside the container for no reason. index.html is
+      # fully self-contained — inline CSS, inline SVG, fonts from Google.
+      - ../index.html:/srv/index.html:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  caddy_data:
+  caddy_config:

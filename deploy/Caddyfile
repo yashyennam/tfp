@@ -1,0 +1,37 @@
+# Serves the launch page from the Contabo box.
+#
+# This is the "prove the chain" deploy: DNS -> Cloudflare -> Caddy -> container,
+# using the page that already exists, before any application does. It is
+# deliberately not the apex domain — see deploy/README.md for why.
+
+{
+	email hello@thefourthpillar.forum
+}
+
+app.thefourthpillar.forum {
+	encode gzip zstd
+
+	# Watchdog target. CD-13 pings this; keep it above the file handler so it
+	# never falls through to a 404 once real routes exist.
+	handle /health {
+		respond "ok" 200
+	}
+
+	handle {
+		root * /srv
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	log {
+		output file /data/access.log {
+			roll_size 10mb
+			roll_keep 5
+		}
+	}
+}
