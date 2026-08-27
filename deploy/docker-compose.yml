@@ -15,6 +15,14 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    dns:
+      # Explicit public resolvers. On this box the container otherwise
+      # inherits 127.0.0.53 — Ubuntu's systemd-resolved stub, which only
+      # listens on the host and is unreachable from inside the container
+      # netns. That breaks every outbound lookup, including the one Caddy
+      # needs to reach Let's Encrypt for the ACME cert.
+      - 1.1.1.1
+      - 8.8.8.8
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       # Single-file mount, deliberately. Mounting the repo root would put .git

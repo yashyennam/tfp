@@ -74,6 +74,31 @@ Expect this again on every rebuild (`SERVER-RUNBOOK` §6) — a fresh Contabo
 image arrives in the same state, so it belongs in the rebuild checklist rather
 than in your memory.
 
+### If the container is up but the certificate never arrives
+
+```
+dial tcp: lookup acme-v02.api.letsencrypt.org on 127.0.0.53:53: read udp ... connection refused
+```
+
+repeating in `docker compose logs -f web`, cycling through Let's Encrypt then
+its ZeroSSL fallback, both failing the same way. `/health` still answers over
+plain HTTP — the container is healthy, it just can't resolve any hostname.
+
+`127.0.0.53` is Ubuntu's `systemd-resolved` stub — host-only, unreachable from
+inside the container's network namespace. Docker is supposed to detect this and
+substitute a real resolver automatically; on this box it didn't. The compose
+file now pins `dns: 1.1.1.1, 8.8.8.8` on the `web` service for exactly this
+reason — if you're seeing this on an older checkout, `git pull` and:
+
+```bash
+docker compose down
+docker compose up -d
+docker compose logs -f web    # watch for "certificate obtained successfully"
+```
+
+Unrelated to the Cloudflare record below — this fails before Caddy gets far
+enough to care what `app.thefourthpillar.forum` points at.
+
 ## DNS
 
 In Cloudflare, for `app.thefourthpillar.forum`:
